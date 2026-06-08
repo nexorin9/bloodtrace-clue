@@ -1,0 +1,26 @@
+{
+  "graph": {
+    "nodes": [
+      {"id": "bloodbank-a", "name": "中心血库-A区储血冰箱", "type": "blood_bank", "location": "血库"},
+      {"id": "ward-301", "name": "301病房", "type": "ward", "location": "病房"},
+      {"id": "patient-zhangsan", "name": "患者-张三", "type": "patient", "location": "病房"}
+    ],
+    "edges": [
+      {
+        "from_node_id": "bloodbank-a",
+        "to_node_id": "ward-301",
+        "temperature_records": [
+          {"bag_id": "BT-001", "sensor_id": "sensor-001", "temperature": 4.2, "timestamp": "2024-06-08T10:00:00Z", "location": "血库"}
+        ]
+      },
+      {
+        "from_node_id": "ward-301",
+        "to_node_id": "patient-zhangsan",
+        "temperature_records": [
+          {"bag_id": "BT-001", "sensor_id": "sensor-002", "temperature": 5.8, "timestamp": "2024-06-08T10:30:00Z", "location": "病房"}
+        ]
+      }
+    ]
+  },
+  "target_bag": "BT-001"
+}

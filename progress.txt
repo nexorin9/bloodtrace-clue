@@ -1,0 +1,48 @@
+
+## 2026-06-08 - Task: 验证 CLI 工具可用性
+
+### What was done:
+- 验证了 CLI trace 子命令：`node dist/cli/index.js trace --input data/sample_iot_full.json --his data/sample_his_full.json`
+  - 成功加载 30 条 IoT 记录和 11 条 HIS 记录
+  - 构建冷链传导图（26节点、31边）
+  - 正确生成 10 个血袋的线索链报告
+  - 正确识别异常血袋：BT-20260608-002（运输超温12.3°C）、BT-20260608-004（运输超温12.9°C）、BT-20260608-008（运输超温8.5°C）、BT-20260608-010（血库超温14.8°C）
+- 验证了 CLI attribution 子命令：`node dist/cli/index.js attribution --input data/sample_iot_full.json --his data/sample_his_full.json`
+  - 成功生成 4 个异常血袋的归因单
+  - 归因单包含：断裂节点、断裂时间、断裂温度、责任方、影响范围
+- 验证了 CLI interactive 子命令：`node dist/cli/index.js interactive --input data/sample_iot_full.json --his data/sample_his_full.json`
+  - 交互模式正常启动，显示血袋选择菜单
+  - 正确显示线索卡分步排查界面
+  - readline 交互功能正常
+
+### Testing:
+- CLI trace: 输出完整线索链报告，包含所有血袋的节点状态、温度、责任方、排查建议
+- CLI attribution: 输出 4 个归因单，检测到运输环节超温异常
+- CLI interactive: 显示选择菜单和线索卡界面，交互功能正常
+
+### Notes:
+- Task #24 完成，等待 Task #25（验证 API 服务可用性）
+- CLI 工具三种模式均可用：trace（线索链）、attribution（归因单）、interactive（交互式排查）
+
+## 2026-06-08 - Task: 验证 API 服务可用性
+
+### What was done:
+- 启动 API 服务：使用 `node -e "require('./dist/api/server').startServer(3000)"` 启动服务
+- 测试 GET /api/health 健康检查接口：返回 {"status":"ok","service":"BloodTrace-Clue","version":"1.0.0"}
+- 测试 POST /api/data/iot 上传 IoT 数据：成功接收 5 条 IoT 温度记录
+- 测试 POST /api/data/his 上传 HIS 数据：成功接收 5 条 HIS 输注记录
+- 测试 POST /api/trace/clue-chain 生成线索链：为 BT-20260608-001 生成 4 张线索卡
+- 测试 POST /api/trace/attribution 生成归因单：为 BT-20260608-002 生成归因单，检测到 bloodbank-a 节点 12.3°C 超温
+
+### Testing:
+- Health check: HTTP 200 OK，返回正确的 JSON
+- IoT upload: success: true，接收 5 条记录
+- HIS upload: success: true，接收 5 条记录
+- Clue chain: success: true，生成 4 张线索卡，包含节点状态、温度、建议排查动作
+- Attribution: success: true，检测到断裂节点 bloodbank-a（中心血库-A区储血冰箱），断裂温度 12.3°C
+
+### Notes:
+- Task #25 完成，等待 Task #26（创建项目依赖清单文件）
+- API 服务需要传入 { records: [...] } 格式的数据（records 包装数组）
+- 服务端口默认 3000，API 返回中文 JSON 响应
+- 所有 API 端点均正常工作
